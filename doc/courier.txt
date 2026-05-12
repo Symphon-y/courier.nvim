@@ -1,0 +1,142 @@
+*courier.txt*  In-editor API client — Postman/Thunder Client for Neovim
+
+==============================================================================
+CONTENTS                                                      *courier-contents*
+
+  1. Introduction ................. |courier-intro|
+  2. Setup ........................ |courier-setup|
+  3. Commands ..................... |courier-commands|
+  4. Usage ........................ |courier-usage|
+  5. Keymaps ...................... |courier-keymaps|
+  6. Collections .................. |courier-collections|
+  7. Environments ................. |courier-environments|
+
+==============================================================================
+1. INTRODUCTION                                                  *courier-intro*
+
+courier.nvim is an HTTP API client for Neovim. It provides a three-pane
+panel interface for building, sending, and inspecting HTTP requests, with
+per-repository saved request collections.
+
+Requirements:
+  - Neovim 0.9+
+  - curl (must be on PATH)
+
+==============================================================================
+2. SETUP                                                         *courier-setup*
+
+Minimal setup (uses defaults): >lua
+
+  require("courier").setup()
+<
+
+Full setup with options: >lua
+
+  require("courier").setup({
+    sidebar_width = 30,           -- width of the collections sidebar
+    request_height_ratio = 0.55, -- fraction of right pane used by request editor
+    history_limit = 20,          -- max history entries per request
+    curl_timeout = 30,           -- curl --max-time in seconds
+  })
+<
+
+With lazy.nvim: >lua
+
+  {
+    dir = "~/Projects/courier-nvim",
+    cmd = "CourierStart",
+    config = function()
+      require("courier").setup()
+    end,
+  }
+<
+
+==============================================================================
+3. COMMANDS                                                   *courier-commands*
+
+:CourierStart                                                  *:CourierStart*
+  Open the courier panel in a new tab.
+
+:CourierClose                                                  *:CourierClose*
+  Close the courier panel and its tab.
+
+==============================================================================
+4. USAGE                                                         *courier-usage*
+
+1. Run |:CourierStart| to open the three-pane layout.
+2. Press [c] in the sidebar to create a collection.
+3. Press [a] to add a request to the selected collection.
+4. Press [u] in the request pane to set a URL.
+5. Press [m] to choose an HTTP method.
+6. Press <CR> or <C-r> to send the request.
+7. Press [s] to save changes back to the collection.
+8. Press [q] or <Esc> from any pane to close courier.
+
+==============================================================================
+5. KEYMAPS                                                     *courier-keymaps*
+
+SIDEBAR ~
+  j / k         Navigate items
+  <CR>          Select request / toggle collection collapse
+  <Space>       Toggle collection collapse
+  a             New request
+  c             New collection
+  d             Delete selected item (with confirmation)
+  r             Rename selected item
+  e             Switch active environment
+  q / <Esc>     Close courier
+
+REQUEST EDITOR ~
+  <CR> / <C-r>  Send the request
+  m             Change HTTP method
+  u             Edit URL
+  s             Save request to collection
+  H             Switch to Headers tab
+  B             Switch to Body tab
+  A             Switch to Auth tab
+  +h            Add a request header
+  -h            Remove a request header
+  bt            Change body type (none/json/form/text/xml)
+  eb            Open body editor in a floating window
+  at            Change auth type (none/bearer/basic/apikey)
+  et            Edit bearer token
+  eu            Edit basic auth credentials
+  ek            Edit API key header and value
+  q / <Esc>     Close courier
+
+RESPONSE VIEWER ~
+  B             Switch to Body tab
+  H             Switch to Headers tab
+  R             Switch to History tab
+  y             Yank response body to clipboard
+  p             Pretty-print JSON (requires jq or python3)
+  <CR>          (in History tab) Restore historical response
+  q / <Esc>     Close courier
+
+==============================================================================
+6. COLLECTIONS                                             *courier-collections*
+
+Collections are stored at `<git-root>/.courier/collections.json`. This file
+is safe to commit and allows teams to share request collections.
+
+courier.nvim detects the git root by walking up from the current working
+directory looking for a `.git` directory. If none is found, the CWD is used.
+
+==============================================================================
+7. ENVIRONMENTS                                           *courier-environments*
+
+Environments allow variable substitution in URLs, headers, and auth fields
+using `{{variable_name}}` syntax. For example: >
+
+  URL:   {{base_url}}/users
+  Header: Authorization: Bearer {{token}}
+<
+
+Environments are stored in `.courier/collections.json` alongside collections.
+Switch the active environment with [e] in the sidebar.
+
+Variables that are not found in the active environment are left as-is
+(e.g., `{{missing}}` stays as `{{missing}}`).
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
